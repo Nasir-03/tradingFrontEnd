@@ -1,6 +1,7 @@
 import { baseUrl } from "@/Backend/BackendUrl";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
+import { toast } from "sonner";
 
 export const getUserWallet = createAsyncThunk(
   "wallet/fetchUserWallet",
@@ -74,8 +75,10 @@ export const transferMoney = createAsyncThunk(
         { amount },
         { headers: { Authorization: `Bearer ${jwt}` } }
       );
+      toast.success("Transfer Successful");
       return res.data;
     } catch (err) {
+      toast.error(err.response?.data?.message || err.message);
       return thunkAPI.rejectWithValue(
         err.response?.data?.message || err.message
       );

@@ -17,6 +17,7 @@ import Auth from "./page/Aauth/Auth";
 import { useDispatch, useSelector } from "react-redux";
 import { getUser } from "./state/Authh/Action";
 import { store } from "./state/Store";
+import { Toaster } from "@/components/ui/sonner";
 
 export default function App() {
   const dispatch = useDispatch();
@@ -38,6 +39,12 @@ export default function App() {
 
   return (
     <>
+    <Toaster
+        position="top-center"
+        richColors
+        closeButton
+        duration={3000}
+      />
       {auth.user ? (
         <div>
           <Navbar />

@@ -13,6 +13,7 @@ import {
 } from "./ActionType";
 import { baseUrl } from "@/Backend/BackendUrl";
 import { set } from "zod";
+import { toast } from "sonner";
 
 // const baseUrl = "http://localhost:8083";
 
@@ -26,6 +27,7 @@ export const register = (userData, navigate) => async (dispatch) => {
       type: REGISTER_SUCCESS,
       payload: response.data, // user object
     });
+    toast.success("Registration Successful! Please Sign In.");
     navigate("/signin");
   } catch (err) {
     console.log("BACKEND ERROR:", err.response?.data);
@@ -33,6 +35,7 @@ export const register = (userData, navigate) => async (dispatch) => {
       type: REGISTER_FAILURE,
       payload: err.response?.data?.message || err.message,
     });
+    toast.error(err.response?.data?.message || err.message);
   }
 };
 
@@ -74,12 +77,14 @@ export const login = (data,setLoading) => async (dispatch) => {
 
     dispatch({ type: LOGIN_SUCCESS, payload: token });
 
+    toast.success("Login Successful");
     dispatch(getUser(token)); // load user profile
   } catch (err) {
     dispatch({
       type: LOGIN_FAILURE,
       payload: err.response?.data?.message || err.message,
     });
+    toast.error(err.response?.data?.message || err.message);
   } finally {
     setLoading(false);
   }
