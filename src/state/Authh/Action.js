@@ -19,6 +19,7 @@ import { toast } from "sonner";
 
 export const register = (userData, navigate) => async (dispatch) => {
   dispatch({ type: REGISTER_REQUEST });
+  const toastId = toast.loading("Its may take some time...");
 
   try {
     const response = await axios.post(`${baseUrl}/auth/register`, userData);
@@ -27,46 +28,28 @@ export const register = (userData, navigate) => async (dispatch) => {
       type: REGISTER_SUCCESS,
       payload: response.data, // user object
     });
-    toast.success("Registration Successful! Please Sign In.");
+    toast.success("Register successful", {
+      id: toastId,
+    });
     navigate("/signin");
   } catch (err) {
-    console.log("BACKEND ERROR:", err.response?.data);
+    const errorMessage =
+      err.response?.data?.message || "Registration failed";
+
+    toast.error(errorMessage, {
+      id: toastId,
+    });
     dispatch({
       type: REGISTER_FAILURE,
       payload: err.response?.data?.message || err.message,
     });
-    toast.error(err.response?.data?.message || err.message);
   }
 };
 
-// export const login = (userData) => async (dispatch) => {
-//   dispatch({ type: LOGIN_REQUEST });
-
-//   try {
-//     const response = await axios.post(`${baseUrl}/auth/login`, userData.data);
-
-//     const token = response.data.token;   // 👈 backend returns JWT here
-
-//     console.log("JWT FROM BACKEND =", token);
-
-//     // save in redux
-//     dispatch({ type: LOGIN_SUCCESS, payload: token });
-
-//     // also save in localStorage (so user stays logged in)
-//     localStorage.setItem("jwt", token);
-//     userData.navigate("/")
-
-//   } catch (err) {
-//     dispatch({
-//       type: LOGIN_FAILURE,
-//       payload: err.response?.data?.message || err.message,
-//     });
-//   }
-// };
-
-export const login = (data,setLoading) => async (dispatch) => {
+export const login = (data, setLoading) => async (dispatch) => {
   dispatch({ type: LOGIN_REQUEST });
   setLoading(true);
+  const toastId = toast.loading("Its may take some time...");
 
   try {
     const res = await axios.post(`${baseUrl}/auth/login`, data);
@@ -77,14 +60,18 @@ export const login = (data,setLoading) => async (dispatch) => {
 
     dispatch({ type: LOGIN_SUCCESS, payload: token });
 
-    toast.success("Login Successful");
+    toast.success("Login successful", {
+      id: toastId,
+    });
     dispatch(getUser(token)); // load user profile
   } catch (err) {
     dispatch({
       type: LOGIN_FAILURE,
       payload: err.response?.data?.message || err.message,
     });
-    toast.error(err.response?.data?.message || err.message);
+    toast.error(err.response?.data?.message || err.message, {
+      id: toastId,
+    });
   } finally {
     setLoading(false);
   }
